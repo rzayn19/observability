@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app-neu
+  namespace: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-app-neu
+  template:
+    metadata:
+      labels:
+        app: sample-app-neu
+    spec:
+      containers:
+      - name: spring-boot
+        image: runity77/springboot-demo:60 # <-- Replace with your actual image path & tag
+        ports:
+        - containerPort: 8080
+          name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-app-neu
+  namespace: observability
+  labels:
+    app: sample-app-neu
+spec:
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+  selector:
+    app: sample-app-neu

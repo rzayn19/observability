@@ -1,0 +1,75 @@
+minio:
+  enabled: false
+
+global:
+  extraEnv:
+    - name: AZURE_STORAGE_ACCOUNT_NAME
+      valueFrom:
+        secretKeyRef:
+          name: mimir-secret
+          key: account_name
+    - name: AZURE_STORAGE_ACCOUNT_KEY
+      valueFrom:
+        secretKeyRef:
+          name: mimir-secret
+          key: account_key
+
+mimir:
+  structuredConfig:
+    multitenancy_enabled: false
+    ingester:
+      ring:
+        replication_factor: 1
+    blocks_storage:
+      backend: azure
+      azure:
+        container_name: mimir-blocks
+        account_name: "${AZURE_STORAGE_ACCOUNT_NAME}"
+        account_key: "${AZURE_STORAGE_ACCOUNT_KEY}"
+    alertmanager_storage:
+      backend: azure
+      azure:
+        container_name: mimir-blocks
+        account_name: "${AZURE_STORAGE_ACCOUNT_NAME}"
+        account_key: "${AZURE_STORAGE_ACCOUNT_KEY}"
+    ruler_storage:
+      backend: azure
+      azure:
+        container_name: mimir-blocks
+        account_name: "${AZURE_STORAGE_ACCOUNT_NAME}"
+        account_key: "${AZURE_STORAGE_ACCOUNT_KEY}"
+
+gateway:
+  enabled: true
+  service:
+    type: LoadBalancer
+    annotations:
+      service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+ingester:
+  replicas: 1
+  zoneAwareReplication: { enabled: false }
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+store_gateway:
+  replicas: 1
+  zoneAwareReplication: { enabled: false }
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+distributor:
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+querier:
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+query_frontend:
+  replicas: 1
+compactor:
+  replicas: 1
+
+ruler:
+  enabled: false
+alertmanager:
+  enabled: false
